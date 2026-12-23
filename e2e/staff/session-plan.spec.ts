@@ -45,7 +45,7 @@ test("koordynator dodaje, wyszukuje i archiwizuje ćwiczenie", async ({ browser 
     await page.getByRole("button", { name: "Dodaj ćwiczenie" }).click();
     await page.getByLabel(/Tytuł/).fill(title);
     await page.getByLabel("Opis").fill("Ćwiczenie testowe E2E");
-    await page.getByLabel("Tematy").fill("Prowadzenie piłki");
+    await page.getByRole("textbox", { name: "Tematy", exact: true }).fill("Prowadzenie piłki");
     await page.getByRole("button", { name: "Zapisz" }).click();
 
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
