@@ -16,9 +16,13 @@ Uwaga: określenia **koordynator** i **analityk** są tożsame i używane zamien
   - Podgląd pojedynczej oceny zawodnika.
 - **`/koordynator/zawodnik/[playerId]` — Karta zawodnika**
   - Historia ocen, frekwencji i ankiet zawodnika.
+- **`/koordynator/biblioteka` — Biblioteka ćwiczeń**
+  - Zakładki `Ćwiczenia` i `Szablony`.
+  - Wyszukiwanie ćwiczeń według nazwy, tematu i kategorii wiekowej.
+  - Przegląd ćwiczeń klubu oraz zapisanych szablonów konspektów z nazwą, liczbą bloków, celem i sprzętem.
 
 ### Menu górne `/koordynator`
-- `Przegląd klubu`, `Wyloguj` (na telefonie: przełącznik powiadomień push oraz sekcja `Pomoc i uwagi`).
+- `Przegląd klubu`, `Biblioteka`, `Wyloguj` (na telefonie: przełącznik powiadomień push oraz sekcja `Pomoc i uwagi`).
 
 ## Jak to zrobić
 
