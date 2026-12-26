@@ -1,3 +1,5 @@
+import type { DrillDiagram } from "@/lib/drill-diagram/types";
+
 export const SESSION_PLAN_PARTS = ["wstepna", "glowna", "koncowa"] as const;
 
 export type SessionPlanPart = (typeof SESSION_PLAN_PARTS)[number];
@@ -27,6 +29,13 @@ export interface SessionPlanBlockInput {
   description: string | null;
   organization: string | null;
   coachingPoints: string | null;
+  imagePath?: string | null;
+  diagram?: DrillDiagram | null;
+}
+
+export interface EquipmentItem {
+  name: string;
+  qty: number | null;
 }
 
 export interface SaveSessionPlanInput {
@@ -34,7 +43,27 @@ export interface SaveSessionPlanInput {
   goal: string | null;
   equipment: string | null;
   notes: string | null;
+  gameObjective?: string | null;
+  gamePrinciples?: string | null;
+  actions?: string | null;
+  sessionNumber?: number | null;
+  playerCount?: number | null;
+  equipmentItems?: EquipmentItem[];
   blocks: SessionPlanBlockInput[];
+}
+
+export interface ImportSessionPlanDraft {
+  goal: string | null;
+  equipment: string | null;
+  notes: string | null;
+  gameObjective?: string | null;
+  gamePrinciples?: string | null;
+  actions?: string | null;
+  sessionNumber?: number | null;
+  playerCount?: number | null;
+  equipmentItems?: EquipmentItem[];
+  blocks: SessionPlanBlockInput[];
+  saveExercisesToLibrary?: boolean;
 }
 
 export interface SavedSessionPlan {
@@ -46,10 +75,14 @@ export interface SavedSessionPlan {
 
 export interface SessionPlanEditorBlock extends SessionPlanBlockInput {
   id: string;
+  imagePath?: string | null;
+  imageUrl?: string | null;
+  diagram?: DrillDiagram | null;
 }
 
 export interface SessionPlanEditorData {
   canEdit: boolean;
+  programProfile?: TrainingProgramProfile;
   training: {
     id: TrainingId;
     date: string;
@@ -59,11 +92,20 @@ export interface SessionPlanEditorData {
     ageGroup: string | null;
     topic: string | null;
     mainGoal: string | null;
+    activePlayerCount?: number | null;
+    assistantCoachName?: string | null;
   };
   plan: {
+    id?: SessionPlanId | null;
     goal: string | null;
     equipment: string | null;
     notes: string | null;
+    gameObjective?: string | null;
+    gamePrinciples?: string | null;
+    actions?: string | null;
+    sessionNumber?: number | null;
+    playerCount?: number | null;
+    equipmentItems?: EquipmentItem[];
     status: SessionPlanStatus;
     blocks: SessionPlanEditorBlock[];
   };
@@ -80,6 +122,12 @@ export interface SessionPlanSummary {
 
 export interface SavedSessionPlanOutcome {
   planId: SessionPlanId;
+}
+
+export interface SessionPlanOutcomeRecord {
+  planId: SessionPlanId;
+  outcome: SessionPlanOutcome | null;
+  note: string | null;
 }
 
 export interface ArchivedExercise {
@@ -116,6 +164,9 @@ export interface Exercise {
   themes: string[];
   visibility: "club" | "private";
   authorId: string | null;
+  imagePath?: string | null;
+  imageUrl?: string | null;
+  diagram?: DrillDiagram | null;
 }
 
 export interface SaveExerciseInput {
@@ -129,6 +180,8 @@ export interface SaveExerciseInput {
   ageGroups?: string[];
   themes?: string[];
   visibility?: "club" | "private";
+  imagePath?: string | null;
+  diagram?: DrillDiagram | null;
 }
 
 export interface SessionPlanTemplate {
@@ -137,6 +190,12 @@ export interface SessionPlanTemplate {
   goal: string | null;
   equipment: string | null;
   notes: string | null;
+  gameObjective?: string | null;
+  gamePrinciples?: string | null;
+  actions?: string | null;
+  sessionNumber?: number | null;
+  playerCount?: number | null;
+  equipmentItems?: EquipmentItem[];
   createdAt: string;
   blockCount: number;
 }

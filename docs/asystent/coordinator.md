@@ -8,8 +8,15 @@ Uwaga: określenia **koordynator** i **analityk** są tożsame i używane zamien
 - **`/koordynator` — Przegląd klubu** (nagłówek: `Panel koordynatora`, nazwa klubu)
   - Filtry raportu: `Okres od`, `Okres do`, zespół, zawodnik, trener, obecność, powody nieobecności, ocena (`+ / 0 / -`), przyciski `Zastosuj filtry` i `Wyczyść`.
   - Sekcje: `Zgodność ocen trenerów`, `Zespoły i realizacja pracy`, wykres samopoczucia, lista treningów i zawodników z linkami do szczegółów.
+- **`/koordynator/biblioteka` — Biblioteka ćwiczeń** (nagłówek: `Biblioteka ćwiczeń`)
+  - Zakładki: `Ćwiczenia` i `Szablony` (`/koordynator/biblioteka?tab=szablony`, podgląd zapisanych szablonów konspektów).
+  - Filtry ćwiczeń: `Wyszukaj`, `Temat`, `Kategoria wiekowa`, przyciski `Szukaj` i `Wyczyść`.
+  - Akcje na ćwiczeniach: `Dodaj ćwiczenie` (formularz z przyciskiem `Zapisz`), na karcie ćwiczenia `Edytuj` oraz `Archiwizuj` (z potwierdzeniem `Potwierdź` / `Anuluj`).
 - **`/koordynator/trening/[trainingId]` — Szczegóły treningu**
   - Podgląd pojedynczej jednostki treningowej, obecności, ocen i ankiet (tylko odczyt).
+- **`/trener/[trainingId]/konspekt` — Podgląd konspektu treningu**
+  - Tryb `Tylko do odczytu` (bez przycisków `Dodaj z biblioteki`, `Dodaj pusty blok`, `Oznacz jako gotowy`, `Zapisz jako szablon`, `Wczytaj szablon`, `Dodaj własny przybór`, bez zmiany `Grafika ćwiczenia` — widoczny sam podgląd obrazka), z możliwością `Eksportuj PDF`. Widoczne są pola `Asystent`, `Cel gry`, `Zasady gry`, `Działania`, `Nr zajęć`, `Liczba zawodników`, `Przybory` i `Sprzęt (Inne)`.
+  - Po zakończonym treningu widoczna jest sekcja `Po treningu` z odpowiedzią trenera (`Tak` / `Częściowo` / `Nie`) oraz polem `Wnioski po treningu` — tylko do odczytu.
 - **`/koordynator/trening/[trainingId]/porownanie` — Porównanie ocen**
   - Porównanie oceny trenera prowadzącego i drugiej oceny trenerskiej.
 - **`/koordynator/ocena/[evaluationId]` — Szczegóły oceny**
@@ -38,6 +45,14 @@ Uwaga: określenia **koordynator** i **analityk** są tożsame i używane zamien
 ### Sprawdzić historię zawodnika
 1. Na `/koordynator` kliknij nazwisko zawodnika w raporcie.
 2. Otworzy się karta `/koordynator/zawodnik/[playerId]`.
+
+### Zarządzać biblioteką ćwiczeń
+1. Wejdź w `Biblioteka` (`/koordynator/biblioteka`).
+2. Aby znaleźć ćwiczenie, wpisz frazę w `Wyszukaj`, wybierz `Temat` lub `Kategoria wiekowa` i kliknij `Szukaj` (reset: `Wyczyść`).
+3. Aby dodać nowe ćwiczenie, kliknij `Dodaj ćwiczenie`, uzupełnij formularz (np. `Tytuł`, `Opis`, `Tematy`, `Kategorie wiekowe`, `Widoczność`: `Dla klubu` lub `Prywatne`) i kliknij `Zapisz`.
+4. Aby zmienić lub ukryć ćwiczenie, na jego karcie kliknij `Edytuj` albo `Archiwizuj` → `Potwierdź`.
+5. Aby przejrzeć zapisane szablony konspektów, przełącz zakładkę na `Szablony`.
+6. Zapisane w bloku lub ćwiczeniu schematy z edytora (`Narysuj schemat` / `Edytuj schemat`) przenoszą się razem z grafiką przy `Dodaj z biblioteki`, szablonach i imporcie; koordynator podgląda je w konspekcie w trybie tylko do odczytu oraz na stronie druku.
 
 ### Skorzystać z asystenta FORMY
 - Szybkie komendy bez Gemini: `Wyświetl treningi`, `Podaj listę zawodników`, `Podaj listę zawodników z treningu`, `Pokaż wyniki ankiet`.

@@ -23,6 +23,13 @@
   - Porównanie oceny trenera prowadzącego z drugą oceną trenerską.
 - **`/trener/[trainingId]/konspekt` — Konspekt treningu**
   - Edytor planu jednostki treningowej (widoczny, gdy administrator włączy moduł w `Szkolenie`).
+  - Nagłówek z danymi treningu i polem tylko do odczytu `Asystent`.
+  - Pola szczegółowe: w profilu `PZPN` sekcja `Model gry` (`Cel gry`, `Zasady gry`, `Działania`, `Nr zajęć`, `Liczba zawodników`), w profilu `Standard` te same pola w zwijanej sekcji `Więcej szczegółów`.
+  - Lista `Przybory` z polem liczby, przyciskiem `Dodaj własny przybór` oraz wolnym polem `Sprzęt (Inne)`.
+  - W każdej części (`Część wstępna`, `Część główna`, `Część końcowa`): przyciski `Dodaj z biblioteki` (`Wybierz`) i `Dodaj pusty blok`.
+  - W rozwinięciu bloku (`Opis, organizacja i wskazówki`): pole `Grafika ćwiczenia` (`Wybierz grafikę` / `Zmień grafikę` / `Usuń grafikę`). Grafika jest automatycznie zmniejszana do WebP (maks. 1600 px, 2 MB), przenoszona przy `Dodaj z biblioteki` i `Zapisz jako szablon` oraz widoczna w druku.
+  - Na dole: `Oznacz jako gotowy`, `Eksportuj PDF` (zapisuje oczekujące zmiany przed otwarciem druku), `Zapisz jako szablon` (`Zapisz szablon`), `Wczytaj szablon` (`Wybierz`, a przy istniejącej treści potwierdzenie `Potwierdź` / `Anuluj`) oraz `Importuj konspekt` (źródła: `Wklej tekst`, `Plik Word lub PDF` — `.docx` i `.pdf` do 15 MB, przetwarzane w przeglądarce; komunikat dla starego `.doc`; przy skanie PDF bez warstwy tekstu renderowanie do 4 stron jako obrazy z propozycją `Uporządkuj z AI`; oraz `Zdjęcie lub skan` — aparat lub pliki obrazów, maks. 4 strony zmniejszane do 1600 px; edytowalny podgląd z przyciskiem `Uporządkuj z AI` wymagającym zgody na Gemini, sekcją `Nieprzypisany tekst` / `Dodaj do notatek`, sekcją `Grafiki bez przypisania`, opcją `Zapisz ćwiczenia także do biblioteki klubu`, zapis `Zapisz jako szkic`). Wynik `Uporządkuj z AI` zastępuje szkic dopiero po potwierdzeniu (`Zastąp szkic wynikiem AI`), a grafiki ze zdjęć i skanów trener dodaje ręcznie w podglądzie.
+  - Po zakończonym treningu pod edytorem: sekcja `Po treningu` z odpowiedzią na cel (`Tak`, `Częściowo`, `Nie`) i polem `Wnioski po treningu`.
 - **`/trener/[trainingId]/konspekt/druk` — Druk / PDF konspektu**
   - Widok wydruku/PDF konspektu (układ standardowy lub PZPN).
 
@@ -56,8 +63,17 @@
 
 ### Skorzystać z konspektu treningu
 1. Jeśli administrator włączył moduł `Konspekty treningów`, otwórz konspekt przy treningu (`/trener/[trainingId]/konspekt`).
-2. Uzupełnij plan zajęć i (gdy spełnione są wymagania profilu `Standard` lub `PZPN`) oznacz go jako gotowy.
-3. Widok druku/PDF jest dostępny pod `/trener/[trainingId]/konspekt/druk`.
+2. Dodaj ćwiczenia przyciskiem `Dodaj z biblioteki` (okno z wyszukiwarką i przyciskiem `Wybierz`) albo `Dodaj pusty blok`.
+3. Aby dodać schemat ćwiczenia na boisku, rozwiń `Opis, organizacja i wskazówki` w bloku i kliknij `Narysuj schemat` (lub `Edytuj schemat` dla istniejącego schematu, albo `Narysuj nowy schemat` gdy blok ma grafikę wgraną ręcznie). W pełnoekranowym edytorze wybierz tło boiska (`Tło boiska`), dodawaj elementy z paska narzędzi (np. `Zawodnik`, `Stożek`, `Strzałka`), używaj `Cofnij`/`Ponów` i `Siatka`, a strzałki kończ podwójnym kliknięciem lub przyciskiem `Gotowe`. Na telefonie obróć ekran do poziomu (`Obróć telefon`). Kliknij `Zapisz schemat` — schemat zapisze się jako grafika bloku oraz edytowalna scena.
+4. Przy imporcie konspektu w podglądzie bloku bez grafiki dostępny jest przycisk `Narysuj schemat`.
+5. Aby zapisać układ na przyszłość, kliknij `Zapisz jako szablon`, wpisz nazwę i kliknij `Zapisz szablon`. Aby wczytać gotowy układ, kliknij `Wczytaj szablon` i `Wybierz` (gdy konspekt ma już treść, potwierdź przyciskiem `Potwierdź`).
+6. Gdy spełnione są wymagania profilu `Standard` lub `PZPN`, kliknij `Oznacz jako gotowy`.
+7. Kliknij `Eksportuj PDF` — edytor najpierw zapisuje bieżące zmiany, a potem otwiera widok druku (`/trener/[trainingId]/konspekt/druk`).
+
+### Ocenić realizację celu konspektu po treningu
+1. Po ocenieniu wszystkich zawodników na ekranie `Wszyscy zawodnicy ocenieni.` (jeśli trening ma konspekt) pojawi się karta `Cel konspektu osiągnięty?`.
+2. Wybierz `Tak`, `Częściowo` albo `Nie`, opcjonalnie uzupełnij pole `Wnioski po treningu` i kliknij `Zapisz odpowiedź` (później możesz użyć `Zmień`).
+3. Po zakończonym treningu ta sama odpowiedź i wnioski są widoczne i edytowalne w sekcji `Po treningu` na stronie konspektu (`/trener/[trainingId]/konspekt`).
 
 ### Skorzystać z asystenta FORMY
 - Szybkie komendy bez Gemini: `Wyświetl treningi`, `Podaj listę zawodników`, `Podaj listę zawodników z treningu`, `Pokaż wyniki ankiet` — wyłącznie dla Twoich drużyn i treningów.
