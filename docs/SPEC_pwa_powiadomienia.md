@@ -127,26 +127,36 @@ REVOKE ALL ON public.push_subscriptions, public.notification_preferences, public
 | Plik | Co robi |
 |---|---|
 | `lib/push.ts` (`import "server-only"`) | konfiguracja `web-push` z kluczy, `sendPushToUser(userId, payload)`: pobiera subskrypcje przez `supabaseAdmin`, wysyła do każdej, przy odpowiedzi 404/410 usuwa nieaktualną subskrypcję, aktualizuje `last_success_at`. Przy `PUSH_DRY_RUN=1` niczego nie wysyła, tylko zapisuje w `notification_log` (do testów) |
-| `app/actions/notifications.ts` | `subscribePushAction(subscription)` (walidacja: `endpoint` https, długości kluczy; zapis klientem sesji z `user_id` i `club_id` z profilu), `unsubscribePushAction(endpoint)`, `getNotificationPreferencesAction`, `updateNotificationPreferencesAction`, `sendTestPushAction()` (tylko do siebie, maks. raz na minutę) |
-| `components/pwa/push-toggle.tsx` | przycisk „Włącz powiadomienia” / „Wyłącz”, stan zgody, na iPhonie bez instalacji instrukcja instalacji zamiast przycisku, po włączeniu „Wyślij testowe” |
-| `app/api/cron/notifications/route.ts` | wywoływany co 15 min przez harmonogram; sprawdza nagłówek `Authorization: Bearer ${CRON_SECRET}` (porównanie odporne na timing), bez niego 401; wybiera i wysyła powiadomienia (niżej) |
+| `app/actions/notifications.ts` | `subscribePushAction(subscription)` (walidacja: `endpoint` https, długości kluczy; zapis klientem sesji z `user_id` i `club_id` z profilu), `unsubscribePushAction(endpoint)`, `getNotificationPreferencesAction`, `updateNotificationPreferencesAction` |
+| `components/pwa/notification-settings.tsx` | okno `Ustawienia powiadomień` (`SheetDialog`): sekcja `To urządzenie` (stan, `Włącz` / `Wyłącz na tym urządzeniu`, na iPhonie instrukcja instalacji, po włączeniu lokalne powiadomienie przez `registration.showNotification`) oraz sekcja `Co ma przychodzić` (przełączniki per rola zapisywane od razu z optymistyczną zmianą) |
+| `app/api/cron/notifications/route.ts` | wywoływany co 15 min przez harmonogram; sprawdza nagłówek `Authorization: Bearer ${CRON_SECRET}` (porównanie odporne na timing), bez niego 401; wybiera i wysyła powiadomienia z `tag: "${kind}:${refKey}"`, `renotify: false`, `timestamp`, `lang: "pl"` (niżej) |
 
 Przycisk powiadomień trafia do menu użytkownika w panelu trenera i koordynatora, obok ustawień konta. Nie na stronę startową panelu.
 
-### Pierwsze powiadomienia
+### Katalog powiadomień (PR katalog)
 
-| Rodzaj | Kto | Kiedy | Treść (przykład) | Kliknięcie |
-|---|---|---|---|---|
-| `evaluate_reminder` | trener prowadzący | 30–45 min po `end_time` treningu, gdy nie wszyscy obecni są ocenieni | „U10 Orły: trening się skończył. Oceń skład.” | `/trener/<id>` |
-| `plan_draft_reminder` | trener prowadzący | dzień przed treningiem, 18:00–18:15, gdy konspekt jest szkicem albo go nie ma (tylko gdy moduł konspektów włączony) | „Jutro U16 Sokoły, 18:00. Konspekt jest jeszcze szkicem.” | `/trener/<id>/konspekt` |
-| `readiness_digest` | koordynator | codziennie 19:00–19:15, tylko profil `pzpn` i tylko gdy są braki | „3 treningi bez gotowego konspektu.” | panel gotowości |
+Obowiązuje cisza nocna: wszystkie selektory zwracają kandydatów wyłącznie między **07:30 a 21:30** (`Europe/Warsaw`). Limit wynosi **4 wysyłki na osobę na dobę** (liczone z `notification_log` bez rodzaju `test`); nadmiar jest pomijany bez rezerwacji w dzienniku, żeby mógł trafić do następnego okna.
+
+| Rodzaj (`kind`) | Kto | Kiedy (`Europe/Warsaw`) | Treść (przykład) | Kliknięcie | `ref_key` | Domyślnie |
+|---|---|---|---|---|---|---|
+| `upcoming_training` | trener prowadzący | dziś, 1–2 godz. przed `start_time`, status `scheduled` | „U10 Orły: Dziś o 17:00, Boisko A. Konspekt gotowy.” / „Konspekt jest jeszcze szkicem.” / „Brak konspektu.” | `/trener/<id>` (gdy gotowy) lub `/trener/<id>/konspekt` | `<training_id>` | włączone |
+| `evaluate_reminder` | trener prowadzący | od 30 min do 6 godz. po `end_time` treningu (również przez północ), gdy nie wszyscy obecni są ocenieni | „U10 Orły: Trening się skończył. Oceń skład.” | `/trener/<id>` | `<training_id>` | włączone |
+| `evaluate_followup` | trener prowadzący | dzień po treningu, 9:00–12:00, nieodwołany i `evaluation_status <> 'completed'` | „U10 Orły: Wczorajszy trening nadal nie jest oceniony.” | `/trener/<id>` | `<training_id>:2` | włączone |
+| `plan_draft_reminder` | trener prowadzący | dzień przed treningiem, 18:00–21:30, gdy konspekt jest szkicem albo go nie ma (tylko gdy moduł konspektów włączony) | „U16 Sokoły: Jutro o 18:00. Konspekt jest jeszcze szkicem.” | `/trener/<id>/konspekt` | `<training_id>` | włączone |
+| `survey_not_sent` | trener prowadzący | ocena zakończona 1–4 godz. temu, brak wierszy `post_training_surveys`, a w ≥1 z 3 poprzednich treningów drużyny ankiety były wysłane | „U10 Orły: Ocena gotowa — nie wysłano jeszcze ankiet samopoczucia.” | `/trener/<id>` | `<training_id>` | włączone |
+| `survey_low_response` | trener prowadzący | wczorajszy trening z ankietami, 9:00–12:00, `expires_at > now()`, odpowiedzi < 50% | „U10 Orły: Odpowiedziało 3/10 (do 18:00).” | `/trener/<id>` | `<training_id>` | włączone |
+| `signals_digest` | trener prowadzący | zarezerwowane dla PR 2 (sygnały zawodników); przełącznik `player_signals` w ustawieniach | — | — | — | włączone |
+| `coordinator_daily` | koordynator | codziennie 19:00–21:30, tylko gdy suma składników włączonych w preferencjach (`daily_unevaluated`, `daily_plans`, `daily_signals`) > 0; zastępuje `readiness_digest` | „2 treningi bez oceny (>24 h), 3 treningi bez konspektu (7 dni).” | `/koordynator` | `YYYY-MM-DD` | włączone |
+| `coordinator_weekly` | koordynator | poniedziałek 8:00–11:00 | „Podsumowanie tygodnia: Otwórz panel koordynatora, aby sprawdzić przegląd klubu.” | `/koordynator` | `YYYY-MM-DD` | wyłączone |
+
+**Stary rodzaj `readiness_digest`:** pozostaje w bazie (tabela, `CHECK`, funkcja RPC), ale `/api/cron/notifications` przestaje go wysyłać na rzecz `coordinator_daily`.
 
 **Zasady treści:**
 - **Bez danych zawodników.** Żadnych imion, nazwisk, ocen ani informacji o zdrowiu, bo powiadomienie widać na zablokowanym ekranie.
-- Nazwa drużyny i godzina wystarczą.
+- Nazwa drużyny, godzina i zbiorcze liczby wystarczą.
 - Czas według strefy `Europe/Warsaw`.
-- `ref_key` = ID treningu albo data (dla podsumowania), więc dzięki `UNIQUE` w `notification_log` nic nie przyjdzie dwa razy, nawet jeśli harmonogram uruchomi się podwójnie.
-- Szanuj `notification_preferences`. Brak wiersza = wszystko włączone.
+- `ref_key` = ID treningu (lub `:2` dla ponowienia) albo data `YYYY-MM-DD` (dla podsumowań), więc dzięki `UNIQUE` w `notification_log` nic nie przyjdzie dwa razy, nawet jeśli harmonogram uruchomi się podwójnie.
+- Szanuj `notification_preferences`. Brak wiersza = wartości domyślne (`true`, poza `coordinator_weekly = false`).
 
 ### Harmonogram (co 15 minut)
 
@@ -174,7 +184,8 @@ Rozszerzenia `pg_cron` i `pg_net` włącza się w panelu: Database → Extension
   - z sekretem: trening z seeda zakończony 35 min temu i nieoceniony daje wpis `evaluate_reminder` w `notification_log`,
   - drugie wywołanie nie tworzy duplikatu,
   - trening oceniony nie daje wpisu.
-- Ręcznie na prawdziwych telefonach: Android Chrome (przeglądarka i zainstalowana aplikacja), iPhone (zainstalowana aplikacja). Przycisk „Wyślij testowe” i powiadomienie przy zamkniętej aplikacji.
+- `tag` ma format `${kind}:${refKey}`, z `renotify: false`, `timestamp` i `lang: "pl"`, żeby kolejne przypomnienie o tym samym obiekcie zastępowało poprzednie zamiast się piętrzyć.
+- Ręcznie na prawdziwych telefonach: Android Chrome (przeglądarka i zainstalowana aplikacja), iPhone (zainstalowana aplikacja). Włączenie w `Ustawienia powiadomień` pokazuje lokalne powiadomienie podglądu, a harmonogram wysyła powiadomienia przy zamkniętej aplikacji.
 
 ---
 

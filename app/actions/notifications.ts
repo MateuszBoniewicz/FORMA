@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase-server";
 import { getActiveStaff } from "@/lib/access";
 import { getErrorMessage } from "@/lib/error-message";
-import { isPushConfigured, sendPushToUser, type PushPayload } from "@/lib/push";
 
 type PushSubscriptionInput = {
   endpoint: string;
@@ -15,6 +14,32 @@ export type NotificationPreferences = {
   evaluate_reminder: boolean;
   plan_draft_reminder: boolean;
   readiness_digest: boolean;
+  upcoming_training: boolean;
+  evaluate_followup: boolean;
+  survey_not_sent: boolean;
+  survey_low_response: boolean;
+  player_signals: boolean;
+  coordinator_daily: boolean;
+  daily_unevaluated: boolean;
+  daily_plans: boolean;
+  daily_signals: boolean;
+  coordinator_weekly: boolean;
+};
+
+const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  evaluate_reminder: true,
+  plan_draft_reminder: true,
+  readiness_digest: true,
+  upcoming_training: true,
+  evaluate_followup: true,
+  survey_not_sent: true,
+  survey_low_response: true,
+  player_signals: true,
+  coordinator_daily: true,
+  daily_unevaluated: true,
+  daily_plans: true,
+  daily_signals: true,
+  coordinator_weekly: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -34,7 +59,17 @@ function isNotificationPreferences(value: unknown): value is NotificationPrefere
   return isRecord(value)
     && typeof value.evaluate_reminder === "boolean"
     && typeof value.plan_draft_reminder === "boolean"
-    && typeof value.readiness_digest === "boolean";
+    && typeof value.readiness_digest === "boolean"
+    && typeof value.upcoming_training === "boolean"
+    && typeof value.evaluate_followup === "boolean"
+    && typeof value.survey_not_sent === "boolean"
+    && typeof value.survey_low_response === "boolean"
+    && typeof value.player_signals === "boolean"
+    && typeof value.coordinator_daily === "boolean"
+    && typeof value.daily_unevaluated === "boolean"
+    && typeof value.daily_plans === "boolean"
+    && typeof value.daily_signals === "boolean"
+    && typeof value.coordinator_weekly === "boolean";
 }
 
 export async function subscribePushAction(subscription: unknown): Promise<{
@@ -125,18 +160,32 @@ export async function getNotificationPreferencesAction(): Promise<{
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("notification_preferences")
-      .select("evaluate_reminder, plan_draft_reminder, readiness_digest")
+      .select(
+        "evaluate_reminder, plan_draft_reminder, readiness_digest, upcoming_training, evaluate_followup, survey_not_sent, survey_low_response, player_signals, coordinator_daily, daily_unevaluated, daily_plans, daily_signals, coordinator_weekly",
+      )
       .eq("user_id", staff.user.id)
       .maybeSingle();
 
     if (error) throw error;
     return {
       success: true,
-      preferences: data ?? {
-        evaluate_reminder: true,
-        plan_draft_reminder: true,
-        readiness_digest: true,
-      },
+      preferences: data
+        ? {
+          evaluate_reminder: data.evaluate_reminder,
+          plan_draft_reminder: data.plan_draft_reminder,
+          readiness_digest: data.readiness_digest,
+          upcoming_training: data.upcoming_training,
+          evaluate_followup: data.evaluate_followup,
+          survey_not_sent: data.survey_not_sent,
+          survey_low_response: data.survey_low_response,
+          player_signals: data.player_signals,
+          coordinator_daily: data.coordinator_daily,
+          daily_unevaluated: data.daily_unevaluated,
+          daily_plans: data.daily_plans,
+          daily_signals: data.daily_signals,
+          coordinator_weekly: data.coordinator_weekly,
+        }
+        : DEFAULT_NOTIFICATION_PREFERENCES,
     };
   } catch (error: unknown) {
     console.error("Błąd pobierania preferencji powiadomień:", getErrorMessage(error, "nieznany błąd"));
@@ -165,49 +214,5 @@ export async function updateNotificationPreferencesAction(preferences: unknown):
   } catch (error: unknown) {
     console.error("Błąd zapisywania preferencji powiadomień:", getErrorMessage(error, "nieznany błąd"));
     return { success: false, error: "Nie udało się zapisać ustawień powiadomień." };
-  }
-}
-
-export async function sendTestPushAction(): Promise<{
-  success: boolean;
-  error?: string;
-  message?: string;
-}> {
-  try {
-    const staff = await getActiveStaff();
-    if (!staff) return { success: false, error: "Zaloguj się na aktywne konto sztabu." };
-    if (!staff.profile.club_id) {
-      return { success: false, error: "Konto nie ma przypisanego klubu." };
-    }
-    if (process.env.PUSH_DRY_RUN !== "1" && !isPushConfigured()) {
-      return { success: false, error: "Powiadomienia push nie są skonfigurowane." };
-    }
-
-    const payload: PushPayload = {
-      title: "Testowe powiadomienie FORMA",
-      body: "Powiadomienia są włączone.",
-      url: staff.profile.role === "coordinator" ? "/koordynator" : "/trener",
-      tag: "forma-test",
-    };
-    const result = await sendPushToUser(staff.user.id, payload, {
-      kind: "test",
-      refKey: new Date().toISOString().slice(0, 16),
-    });
-
-    if (!result.success) return result;
-    if (result.sentCount === 0) {
-      return { success: false, error: "Brak aktywnej subskrypcji powiadomień." };
-    }
-    return {
-      success: true,
-      message: result.dryRun
-        ? "Test zapisano w trybie testowym."
-        : result.failedCount > 0
-          ? "Test wysłano, ale nie do wszystkich urządzeń."
-          : "Testowe powiadomienie wysłano.",
-    };
-  } catch (error: unknown) {
-    console.error("Błąd wysyłania testowego powiadomienia:", getErrorMessage(error, "nieznany błąd"));
-    return { success: false, error: "Nie udało się wysłać testowego powiadomienia." };
   }
 }

@@ -9,12 +9,22 @@ export type PushPayload = {
   body: string;
   url: string;
   tag: string;
+  renotify?: boolean;
+  timestamp?: number;
+  lang?: string;
 };
 
 export type PushNotificationKind =
   | "evaluate_reminder"
   | "plan_draft_reminder"
   | "readiness_digest"
+  | "upcoming_training"
+  | "evaluate_followup"
+  | "survey_not_sent"
+  | "survey_low_response"
+  | "signals_digest"
+  | "coordinator_daily"
+  | "coordinator_weekly"
   | "test";
 
 type PushLogContext = {

@@ -31,7 +31,10 @@ Uwaga: określenia **koordynator** i **analityk** są tożsame i używane zamien
   - Przegląd ćwiczeń klubu oraz zapisanych szablonów konspektów z nazwą, liczbą bloków, celem i sprzętem.
 
 ### Menu górne `/koordynator`
-- `Przegląd klubu`, `Biblioteka`, `Wyloguj` (na telefonie: przełącznik powiadomień push oraz sekcja `Pomoc i uwagi`).
+- `Przegląd klubu`, `Biblioteka`, `Wyloguj` (na telefonie: `Ustawienia powiadomień` oraz sekcja `Pomoc i uwagi`).
+- **`Ustawienia powiadomień`** (okno dialogowe z sekcjami `To urządzenie` i `Co ma przychodzić`):
+  - W sekcji `To urządzenie`: stan powiadomień push oraz przycisk `Włącz` lub `Wyłącz na tym urządzeniu` (po włączeniu pojawia się jedno lokalne powiadomienie podglądu).
+  - W sekcji `Co ma przychodzić`: przełącznik `Podsumowanie dnia` (19:00–21:30) z podprzełącznikami `Nieocenione treningi`, `Brakujące konspekty` (gdy moduł konspektów jest włączony) i `Nowe sygnały`, oraz `Podsumowanie tygodnia` (poniedziałek 8:00–11:00, domyślnie wyłączone). Jeśli koordynator prowadzi treningi, widzi również przełączniki trenera. Obowiązuje cisza nocna 21:30–7:30 i limit 4 powiadomień dziennie na osobę. Ustawienia dotyczą całego konta.
 
 ## Jak to zrobić
 
